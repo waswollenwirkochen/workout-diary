@@ -5,7 +5,7 @@ import { bodySVG, paintBody, stretchSVG } from './body.js';
 import { DETAILS, DEFAULT_BREATH } from './details.js';
 import { load, saveLocal, syncCfg, setSyncCfg, sync, merge } from './store.js';
 import { runTimer, countdown, speak, stopSpeak } from './timer.js';
-import { POSE, POSES, PROGRAMS, PROGRAM, THEMES, FOCUS, TAGS, TAG_ZONES, PLACES, planSession, planSeconds, programItems, buildCustom, withPartner, poseSVG, BREATH, TRANS, SWITCH } from './yoga.js';
+import { POSE, POSES, PROGRAMS, PROGRAM, THEMES, FOCUS, TAGS, TAG_ZONES, PLACES, planSession, planSeconds, programItems, programPlace, planTargeted, zonesToTags, buildCustom, withPartner, poseSVG, BREATH, TRANS, SWITCH } from './yoga.js';
 
 let S = load();
 const ui = { y: { travel: false, duo: false, prog: null, custom: { focus: [], style: 'ruhig', place: 'm' } }, view: 'start', editId: null, sheet: null, more: new Set(), tips: true, zone: null, histWho: 'e', sync: 'idle', syncMsg: '' };
@@ -200,23 +200,30 @@ function viewEditor(e) {
       <button class="btn sm ghost" data-a="regen" style="margin-top:8px">↻ Neu vorschlagen</button></div>`;
   }
 
-  // Warm-up
+  // Warm-up (abgestimmt auf die Übungen des Trainings)
   const w = e.warmup || { type: 'none' };
+  const wz = workoutZones(e);
+  const focusTxt = focusText(wz);
   out += `<div class="card"><h2>Warm-up</h2>
-    <div class="chips">${[['rope', 'Seilspringen'], ['general', 'Kurzes Warm-up'], ['none', 'Bin schon warm']].map(([k, l]) => `<button class="chip ${w.type === k ? 'on' : ''}" data-a="warm" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="chips">${[['rope', 'Seilspringen'], ['general', 'Gezieltes Warm-up'], ['none', 'Bin schon warm']].map(([k, l]) => `<button class="chip ${w.type === k ? 'on' : ''}" data-a="warm" data-v="${k}">${l}</button>`).join('')}</div>
     ${w.type === 'rope' ? `<div class="row" style="margin-top:10px">${stepper('warmmin', `${w.min}<small>min</small>`)}<button class="btn sm" data-a="rope">▶ Timer</button></div>` : ''}
-    ${w.type === 'general' ? `<ul class="plain">${WARMUP_GENERAL.map(x => `<li>${x}</li>`).join('')}</ul><div class="dim" style="margin-top:6px">Danach 1 Aufwärmsatz mit ca. 50 % bei der ersten schweren Übung.</div>` : ''}
+    ${w.type === 'general' ? (() => { const pl = warmPlan(e); return `<div class="row" style="margin-top:10px">${stepper('gwarmmin', `${w.gmin || 5}<small>min</small>`)}<button class="btn sm" data-a="warmguide">▶ Geführt</button>${w.done ? '<span class="badge ok">✓ erledigt</span>' : ''}</div>
+      ${focusTxt ? `<div class="dim" style="margin-top:6px">Ganzkörper, Fokus: ${focusTxt}</div>` : ''}
+      <div class="ylist" style="padding:0;margin-top:6px">${pl.map(it => miniPose(it)).join('')}</div>
+      <div class="dim" style="margin-top:6px">Danach 1 Aufwärmsatz mit ca. 50 % bei der ersten schweren Übung.</div>`; })() : ''}
   </div>`;
 
   // Sets
   e.blocks.forEach((b, bi) => out += renderBlock(e, b, bi));
   out += `<button class="btn ghost block" data-a="addblock">+ Set hinzufügen</button>`;
 
-  // Stretching
-  const st = e.stretch || { min: 8, list: [] };
-  out += `<div class="card"><h2>Stretching</h2>
-    <div class="row">${stepper('stretchmin', `${st.min}<small>min</small>`)}<button class="btn sm" data-a="stretchtimer">▶ Geführt</button><span class="dim grow" style="text-align:right">${st.list.length}/${STRETCHES.length}</span></div>
-    <div style="margin-top:8px">${STRETCHES.map((x, i) => `<label class="check"><input type="checkbox" data-a="stretchck" data-i="${i}" ${st.list.includes(i) ? 'checked' : ''}>${stretchSVG(x.fig, 'thumb')}<span><b>${x.n}</b>${x.side ? ' <span class="dim">· pro Seite</span>' : ''}<br><span class="dim">${x.d.split('. ')[0]}.</span></span></label>`).join('')}</div></div>`;
+  // Stretching (abgestimmt auf das Training)
+  const st = e.stretch || { min: 8 };
+  const cpl = coolPlan(e);
+  out += `<div class="card"><h2>Stretching ${st.done ? '<span class="r badge ok">✓ erledigt</span>' : ''}</h2>
+    <div class="row">${stepper('stretchmin', `${st.min}<small>min</small>`)}<button class="btn sm" data-a="stretchtimer">▶ Geführt</button>${st.done ? '' : '<button class="btn sm" data-a="stretchdone">✓ Erledigt</button>'}</div>
+    ${focusTxt ? `<div class="dim" style="margin-top:6px">Ganzkörper, Fokus: ${focusTxt}. Bei weniger Zeit fallen zuerst die unpassenden Dehnungen weg.</div>` : ''}
+    <div class="ylist" style="padding:0;margin-top:6px">${cpl.map(it => miniPose(it)).join('')}</div></div>`;
 
   out += `<div class="card"><h2>Notiz</h2><textarea rows="2" data-a="note" placeholder="Wie lief's? (optional)">${esc(e.note)}</textarea></div>`;
   out += e.done
@@ -526,6 +533,31 @@ function viewSettings() {
   <div class="dim" style="text-align:center;margin:20px 0">Workout Diary · Übungen &amp; Logik nach deinem Trainings-Kompendium</div>`;
 }
 
+// ── Warm-up & Stretching passend zum Training ─────────────
+function workoutZones(e) {
+  const z = {};
+  for (const b of e.blocks || []) for (const it of b.items) { const p = it.e; if (!p || !EX[p.ex]) continue; for (const [k, f] of Object.entries(EX[p.ex].m)) z[k] = (z[k] || 0) + f * (b.rounds || 1); }
+  return z;
+}
+function focusText(zones) {
+  const t = zonesToTags(zones);
+  return Object.entries(t).filter(([k, v]) => v >= 0.5 && TAGS[k]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => TAGS[k]).join(', ');
+}
+const warmPlan = e => planTargeted(workoutZones(e), 'warm', e.warmup.gmin || 5, { place: e.mode === 'travel' ? 'st' : 'm' });
+const coolPlan = e => planTargeted(workoutZones(e), 'cool', e.stretch.min || 8, { place: e.mode === 'travel' ? 'st' : 'm' });
+function miniPose(it) {
+  const p = POSE[it.id];
+  return `<div class="yrow">${poseSVG(p, 'thumb')}<div class="grow"><b>${esc(p.n)}</b>${it.rep ? ' <span class="dim">· 2. Runde</span>' : ''}<br><span class="dim">${p.side ? `2 × ${it.hold} s` : `${it.hold} s`}${p.dyn ? ' · in Bewegung' : ''}</span></div>${infoBtnY(p.id)}</div>`;
+}
+function runGuided(name, plan, onDone) {
+  if (!plan.length) return toast('Keine passenden Übungen gefunden');
+  const ph = yogaPhases({ name, plan });
+  const tts = yTts();
+  if (tts) speak(ph[0].say);
+  runTimer(ph, { title: name, soft: true, onPhase: (p, i) => { if (tts && i > 0) speak(p.say); },
+    onDone: (completed, elapsed) => { if (tts) { if (completed) speak('Fertig.'); else stopSpeak(); } onDone && onDone(completed, elapsed); } });
+}
+
 // ── Yoga & Dehnen ────────────────────────────────────────
 const DURS = [5, 10, 15, 20, 30];
 const yDur = () => S.settings.yogaDur || 10;
@@ -539,7 +571,10 @@ function stretchedZones(now = Date.now()) {
   for (const e of doneEntries(S)) {
     if (now - e.ts > 24 * 3600e3) break;
     if (e.format === 'yoga') (e.yoga?.poses || []).forEach(id => (POSE[id]?.tags || []).forEach(t => TAG_ZONES[t]?.forEach(x => z.add(x))));
-    else (e.stretch?.list || []).forEach(i => (STRETCHES[i]?.z || []).forEach(x => z.add(x)));
+    else {
+      (e.stretch?.list || []).forEach(i => (STRETCHES[i]?.z || []).forEach(x => z.add(x)));
+      (e.stretch?.poses || []).forEach(id => (POSE[id]?.tags || []).forEach(t => TAG_ZONES[t]?.forEach(x => z.add(x))));
+    }
   }
   return z;
 }
@@ -574,13 +609,13 @@ function currentYoga() {
   if (y.prog === 'custom') {
     let items = buildCustom({ ...y.custom, duo: y.duo });
     if (y.duo) items = withPartner(items, min, y.custom.place === 'm' ? 'm' : 'travel');
-    const plan = planSession(items, min);
+    const plan = planSession(items, min, { place: y.custom.place });
     const fn = y.custom.focus.length ? y.custom.focus.map(f => FOCUS[f].n).join(', ') : 'Ganzkörper';
     return { id: 'custom', name: `Eigenes Set: ${fn}`, style: y.custom.style, travel: y.custom.place !== 'm', plan, min };
   }
   const prog = PROGRAM[y.prog];
   const items = programItems(prog, { travel: y.travel, duo: y.duo, minutes: min });
-  return { id: prog.id, name: prog.n, style: prog.style, travel: !!prog.travel || y.travel, plan: planSession(items, min), min };
+  return { id: prog.id, name: prog.n, style: prog.style, travel: !!prog.travel || y.travel, plan: planSession(items, min, { place: programPlace(prog, y.travel) }), min };
 }
 function holdText(it) {
   const p = POSE[it.id];
@@ -826,21 +861,11 @@ document.addEventListener('click', ev => {
       case 'warm': e.warmup.type = x.v; touch(e); render(); return;
       case 'warmmin': e.warmup.min = Math.max(1, e.warmup.min + x.dir); touch(e); render(); return;
       case 'rope': countdown('Warm-up', e.warmup.min * 60, 'Seilspringen'); return;
-      case 'stretchmin': e.stretch.min = Math.max(1, e.stretch.min + x.dir); touch(e); render(); return;
-      case 'stretchtimer': {
-        const list = e.stretch.list.length ? e.stretch.list : STRETCHES.map((_, i) => i);
-        const parts = list.flatMap(i => STRETCHES[i].side ? [[i, 'links'], [i, 'rechts']] : [[i, '']]);
-        const per = Math.max(20, Math.round(e.stretch.min * 60 / parts.length));
-        const ph = [];
-        parts.forEach(([i, sd], k) => {
-          const st = STRETCHES[i], nx = parts[k + 1];
-          ph.push({ label: `Dehnung ${list.indexOf(i) + 1}/${list.length}${sd ? ' · ' + sd : ''}`, what: st.n, desc: st.d, img: stretchSVG(st.fig, 'big' + (sd === 'rechts' ? ' flip' : '')),
-            next: nx ? STRETCHES[nx[0]].n + (nx[1] ? ' (' + nx[1] + ')' : '') : '', sec: per, kind: 'rest' });
-          if (nx) ph.push({ label: nx[0] === i ? 'Seite wechseln' : 'Nächste Dehnung', what: STRETCHES[nx[0]].n, img: stretchSVG(STRETCHES[nx[0]].fig, 'big' + (nx[1] === 'rechts' ? ' flip' : '')), sec: 6, kind: 'plain' });
-        });
-        runTimer(ph, { title: 'Stretching', onDone: () => { e.stretch.list = [...new Set([...e.stretch.list, ...list])]; touch(e); render(); } });
-        return;
-      }
+      case 'stretchmin': e.stretch.min = Math.max(2, Math.min(20, e.stretch.min + x.dir)); touch(e); render(); return;
+      case 'stretchtimer': { const pl = coolPlan(e); runGuided('Stretching', pl, (done, el) => { if (done || el > 60) { e.stretch.done = true; e.stretch.poses = pl.map(x => x.id); touch(e); render(); } }); return; }
+      case 'stretchdone': e.stretch.done = true; e.stretch.poses = coolPlan(e).map(x => x.id); touch(e); render(); return;
+      case 'gwarmmin': e.warmup.gmin = Math.max(2, Math.min(15, (e.warmup.gmin || 5) + x.dir)); touch(e); render(); return;
+      case 'warmguide': { const pl = warmPlan(e); runGuided('Warm-up', pl, (done, el) => { if (done || el > 45) { e.warmup.done = true; e.warmup.poses = pl.map(x => x.id); touch(e); render(); } }); return; }
       case 'rounds': { const b = e.blocks[x.bi]; b.rounds = Math.max(1, Math.min(8, b.rounds + x.dir));
         b.items.forEach(it => ['e', 'j'].forEach(w => { const p = it[w]; if (p?.rr) { while (p.rr.length < b.rounds) p.rr.push({ ...p.rr[p.rr.length - 1] }); p.rr.length = b.rounds; } }));
         touch(e); render(); return; }

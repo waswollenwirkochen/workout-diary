@@ -228,6 +228,63 @@ export const POSES = [
     cue: 'Auf den Rücken legen, Augen schließen, schwer werden.',
     fig: { ...LIE, k1: [74, 89], f1: [92, 90], k2: [74, 89], f2: [92, 88], e1: [40, 91], a1: [52, 91] } },
 
+  // ── Warm-up-Drills (dynamisch) ──
+  { id: 'armkreisen', n: 'Armkreisen', place: ['st'], seq: 1, dyn: true, warm: true, tags: ['schulter', 'brust'], h: [20, 30, 40],
+    d: 'Arme seitlich ausstrecken und erst kleine, dann immer größere Kreise malen. Nach der Hälfte die Richtung wechseln. Schultern bleiben unten.',
+    cue: 'Arme zur Seite, Kreise von klein nach groß.',
+    fig: { h: [60, 20], s: [60, 30], w: [60, 58], k1: [57, 76], f1: [56, 93], k2: [63, 76], f2: [64, 93], e1: [72, 31], a1: [84, 31], e2: [48, 31], a2: [36, 31], hl: ['up1', 'up2'],
+      env: '<circle class="mv" cx="86" cy="31" r="6"/><circle class="mv" cx="34" cy="31" r="6"/>' } },
+  { id: 'kniebeuge_bw', n: 'Kniebeugen ohne Gewicht', place: ['st'], seq: 1, dyn: true, warm: true, tags: ['vbein', 'huefte'], h: [20, 30, 40],
+    d: 'Ruhige Kniebeugen ohne Gewicht, Arme nach vorn. Mit jeder Wiederholung etwas tiefer gehen. Fersen bleiben am Boden.',
+    cue: 'Ruhige Kniebeugen, jedes Mal etwas tiefer.',
+    fig: { h: [65, 36], s: [60, 45], w: [50, 70], k1: [72, 76], f1: [61, 93], k2: [70, 77], f2: [59, 93], e1: [71, 46], a1: [83, 46], e2: [70, 47], a2: [82, 47], hl: ['thigh1'] } },
+  { id: 'wgs', n: 'World’s Greatest Stretch', place: ['st', 'm'], seq: 1, dyn: true, warm: true, side: true, tags: ['huefte', 'vbein', 'ruecken', 'brust'], h: [20, 30, 40],
+    d: 'Großer Ausfallschritt, beide Hände innen neben den vorderen Fuß. Den inneren Ellbogen Richtung Boden sinken lassen, dann den Arm weit zur Decke aufdrehen. Langsam mehrmals wiederholen.',
+    cue: 'Ausfallschritt, Ellbogen zum Boden, dann Arm zur Decke drehen.',
+    fig: { h: [79, 45], s: [70, 50], w: [55, 66], k1: [76, 70], f1: [78, 93], k2: [38, 82], f2: [22, 92], e1: [72, 72], a1: [74, 92], e2: [70, 34], a2: [70, 18], hl: ['thigh2', 'up2'] } },
+  { id: 'hampelmann', n: 'Hampelmann', place: ['st'], seq: 1, dyn: true, warm: true, tags: ['ganz', 'wade'], h: [20, 30, 40],
+    d: 'Locker auf der Stelle: Beine grätschen und Arme über den Kopf, dann zurück. Leise auf den Fußballen landen. Wer nicht springen mag: abwechselnd zur Seite tippen.',
+    cue: 'Locker springen, Arme über den Kopf.',
+    fig: { h: [60, 20], s: [60, 30], w: [60, 58], k1: [53, 76], f1: [47, 93], k2: [67, 76], f2: [73, 93], e1: [70, 18], a1: [78, 6], e2: [50, 18], a2: [42, 6] } },
+  { id: 'inchworm', n: 'Inchworm', place: ['st', 'm'], seq: 1, dyn: true, warm: true, tags: ['hbein', 'schulter', 'ganz'], h: [20, 30, 40],
+    d: 'Aus dem Stand nach vorn beugen, Hände auf den Boden (Knie dürfen gebeugt sein) und mit den Händen nach vorn in den Liegestütz laufen. Kurz halten, mit den Händen zurücklaufen, aufrichten.',
+    cue: 'Nach vorn beugen und mit den Händen in den Stütz laufen.',
+    fig: { h: [86, 72], s: [80, 64], w: [48, 46], k1: [38, 70], f1: [28, 93], k2: [37, 71], f2: [26, 93], e1: [84, 80], a1: [88, 93], e2: [82, 80], a2: [86, 93], hl: ['thigh1'], env: '<path class="mv" d="M70 96 H100"/>' } },
+  { id: 'beinpendel', n: 'Beinpendel', place: ['st'], seq: 1, dyn: true, warm: true, side: true, tags: ['huefte', 'hbein'], h: [15, 20, 30],
+    d: 'Seitlich an die Wand stützen und ein Bein locker vor und zurück schwingen, immer etwas höher. Oberkörper bleibt aufrecht.',
+    cue: 'Bein locker vor und zurück schwingen.',
+    fig: { h: [56, 20], s: [56, 30], w: [56, 58], k1: [56, 76], f1: [56, 93], k2: [70, 72], f2: [81, 83], e1: [48, 40], a1: [41, 42], e2: [60, 44], a2: [62, 56], hl: ['thigh2'], env: '<line x1="38" y1="4" x2="38" y2="93"/><path class="mv" d="M44 90 Q64 100 88 78"/>' } },
+  { id: 'wandliegestuetz', n: 'Liegestütz an der Wand', place: ['st'], seq: 1, dyn: true, warm: true, tags: ['brust', 'arme', 'schulter'], h: [20, 30, 40],
+    d: 'Hände schulterbreit auf Brusthöhe an die Wand, Füße einen großen Schritt weg. Körper gerade, Brust langsam zur Wand und zurück drücken. Aktiviert Brust, Schultern und Trizeps.',
+    cue: 'Hände an die Wand, ruhige Liegestütze.',
+    fig: { h: [86, 28], s: [80, 36], w: [62, 58], k1: [56, 76], f1: [50, 93], k2: [55, 76], f2: [49, 93], e1: [84, 48], a1: [95, 38], e2: [83, 49], a2: [95, 40], hl: ['up1'], env: '<line x1="98" y1="4" x2="98" y2="93"/>' } },
+  { id: 'pullapart', n: 'Band Pull-Apart', place: ['st'], seq: 1, dyn: true, warm: true, prop: 'Band', tags: ['schulter', 'ruecken'], h: [20, 30, 40],
+    d: 'Band schulterbreit vor der Brust halten, Arme gestreckt. Band auseinanderziehen, bis es die Brust berührt, Schulterblätter zusammen. Kontrolliert zurück.',
+    cue: 'Band vor der Brust auseinanderziehen, Schulterblätter zusammen.',
+    fig: { h: [60, 20], s: [60, 30], w: [60, 58], k1: [57, 76], f1: [56, 93], k2: [63, 76], f2: [64, 93], e1: [72, 32], a1: [86, 34], e2: [48, 32], a2: [34, 34], hl: ['up1', 'up2'], env: '<path class="prop" d="M34 34 L86 34"/>' } },
+  { id: 'rumpfdrehung', n: 'Rumpfdrehen im Stand', place: ['st'], seq: 1, dyn: true, warm: true, tags: ['ruecken'], h: [20, 30, 40],
+    d: 'Hüftbreit stehen, Arme locker vor der Brust angewinkelt. Oberkörper abwechselnd nach links und rechts drehen, das Becken bleibt nach vorn ausgerichtet.',
+    cue: 'Oberkörper locker hin und her drehen.',
+    fig: { h: [60, 20], s: [60, 30], w: [60, 58], k1: [55, 76], f1: [53, 93], k2: [65, 76], f2: [67, 93], e1: [72, 36], a1: [64, 42], e2: [48, 36], a2: [56, 42], env: '<ellipse class="mv" cx="60" cy="36" rx="20" ry="5"/>' } },
+
+  // ── Arme & Schultern dehnen ──
+  { id: 'trizeps_st', n: 'Trizeps-Dehnung über Kopf', place: ['st', 'si'], seq: 2, side: true, tags: ['arme', 'schulter'], h: [15, 25, 35],
+    d: 'Einen Arm nach oben strecken und im Ellbogen beugen, sodass die Hand zwischen die Schulterblätter fällt. Mit der anderen Hand den Ellbogen sanft nach hinten-innen ziehen. Kopf bleibt aufrecht.',
+    cue: 'Hand hinter den Kopf, Ellbogen sanft ziehen.',
+    fig: { h: [60, 23], s: [60, 32], w: [60, 58], k1: [56, 75], f1: [54, 93], k2: [64, 75], f2: [66, 93], e1: [68, 4], a1: [57, 20], e2: [45, 21], a2: [63, 6], hl: ['up1', 'fo1'] } },
+  { id: 'bizeps_wand', n: 'Bizeps-Dehnung an der Wand', place: ['st'], seq: 2, side: true, tags: ['arme', 'brust'], h: [15, 25, 35],
+    d: 'Seitlich zur Wand stehen, den gestreckten Arm auf Schulterhöhe nach hinten an die Wand legen, Daumen zeigt nach unten. Oberkörper langsam von der Wand wegdrehen, bis es im Bizeps und vorn an der Schulter zieht.',
+    cue: 'Arm gestreckt nach hinten an die Wand, langsam wegdrehen.',
+    fig: { h: [57, 20], s: [56, 30], w: [56, 58], k1: [57, 76], f1: [57, 93], k2: [55, 76], f2: [55, 93], e1: [44, 30], a1: [32, 30], e2: [60, 44], a2: [62, 57], hl: ['up1', 'fo1'], env: '<line x1="30" y1="4" x2="30" y2="93"/>' } },
+  { id: 'schulter_quer', n: 'Arm vor der Brust ziehen', place: ['st', 'si'], seq: 2, side: true, tags: ['schulter', 'ruecken', 'arme'], h: [15, 25, 35],
+    d: 'Einen Arm gestreckt quer vor die Brust führen. Mit der anderen Hand oberhalb des Ellbogens sanft Richtung Brust ziehen. Schulter bleibt unten, nicht hochziehen.',
+    cue: 'Arm quer vor die Brust, sanft heranziehen.',
+    fig: { h: [60, 20], s: [60, 30], w: [60, 58], k1: [57, 76], f1: [56, 93], k2: [63, 76], f2: [64, 93], e1: [48, 34], a1: [36, 34], e2: [56, 43], a2: [49, 35], hl: ['up1'] } },
+  { id: 'unterarm_vier', n: 'Unterarm-Dehnung im Vierfüßler', place: ['m'], seq: 3, tags: ['arme'], h: [15, 25, 35], alt: 'handgelenk',
+    d: 'Vierfüßlerstand, die Hände drehen, sodass die Finger zu den Knien zeigen, Handflächen bleiben am Boden. Langsam das Gewicht nach hinten verlagern, bis es in den Unterarmen zieht.',
+    cue: 'Finger zeigen zu den Knien, Gewicht langsam nach hinten.',
+    fig: { h: [84, 60], s: [76, 63], w: [46, 63], k1: [46, 92], f1: [28, 93], k2: [44, 92], f2: [26, 93], e1: [77, 78], a1: [78, 93], e2: [75, 78], a2: [76, 93], hl: ['fo1', 'fo2'] } },
+
   // ── Flow ──
   { id: 'sonnengruss', n: 'Sonnengruß (Einsteiger)', place: ['m'], seq: 1, flow: true, tags: ['ganz', 'ruecken', 'hbein'], alt: 'seit_st',
     d: 'Ein fließender Ablauf im Atemrhythmus, der den ganzen Körper weckt. Eine Bewegung pro Atemzug, Knie gern beugen, im Stütz die Knie ablegen.',
@@ -317,7 +374,11 @@ function cost(p, hold, rounds = 1) {
   if (p.flow) return flowLen(p) * rounds + TRANS;
   return (p.side ? 2 * hold + SWITCH : hold) + TRANS;
 }
-const holdAt = (p, f) => p.flow ? 0 : Math.round(Math.max(p.h[0], Math.min(p.h[2], p.h[1] * f)) / 5) * 5;
+const RELAX = new Set(['savasana', 'atmung', 'beine_wand']);
+export const hMax = p => Math.min(p.h[2], RELAX.has(p.id) ? 90 : 40);
+export const hDef = p => Math.min(p.h[1], RELAX.has(p.id) ? 60 : 30);
+export const hMin = p => Math.min(p.h[0], hDef(p));
+const holdAt = (p, f) => p.flow ? 0 : Math.round(Math.max(hMin(p), Math.min(hMax(p), hDef(p) * f)) / 5) * 5;
 
 // Unterwegs (ohne Matte): Matten-Posen durch ihre Alternative ersetzen oder weglassen
 function placeOk(p, place) {
@@ -335,48 +396,114 @@ export function adapt(items, place) {
   return out;
 }
 
-// Wählt Posen nach Stufe und skaliert Haltezeiten auf die Zieldauer
-export function planSession(items, minutes) {
+// Wählt Posen nach Stufe und füllt die Zeit vor allem über die Anzahl der Übungen.
+// Haltezeiten bleiben im angenehmen Bereich (max. 40 s, Entspannung max. 90 s).
+const insertBySeq = (list, item) => {
+  const sq = POSE[item[0]].seq;
+  let at = list.findIndex(x => POSE[x[0]].seq > sq);
+  if (at < 0) { at = list.length; while (at > 0 && POSE[list[at - 1][0]].seq === 6 && sq < 6) at--; }
+  return [...list.slice(0, at), item, ...list.slice(at)];
+};
+export function planSession(items, minutes, { place = 'm', extra = true } = {}) {
   const target = minutes * 60;
-  let chosen = items.filter(x => x[1] === 1);
   const total = (list, f) => list.reduce((s, [id]) => s + cost(POSE[id], holdAt(POSE[id], f)), 0);
-  // zu lang? Stufe 1 von hinten kürzen, aber mind. 3 Posen
+  let chosen = items.filter(x => x[1] === 1);
+  // zu lang? unwichtigste Posen streichen (von hinten, Entspannung zuletzt), mind. 3
   while (chosen.length > 3 && total(chosen, 0) > target) {
     let i = chosen.length - 1;
     while (i > 0 && (POSE[chosen[i][0]].seq === 6 || POSE[chosen[i][0]].flow)) i--;
     chosen = chosen.filter((_, k) => k !== i);
   }
-  for (const tier of [2, 3]) {
-    for (const it of items.filter(x => x[1] === tier)) {
-      const next = items.filter(x => chosen.includes(x) || x === it);
+  for (const tier of [2, 3]) for (const it of items.filter(x => x[1] === tier)) {
+    const next = items.filter(x => chosen.includes(x) || x === it);
+    if (total(next, 1) <= target) chosen = next;
+  }
+  // Noch Zeit? Passende weitere Übungen aus dem Katalog ergänzen (statt länger zu halten)
+  if (extra && total(chosen, 1) < target - 45) {
+    const tags = new Set(items.flatMap(([id]) => POSE[id].tags).filter(t => t !== 'atem'));
+    const style = items.some(([id]) => POSE[id].flow || POSE[id].dyn) ? 'dyn' : 'static';
+    const have = new Set(chosen.map(x => x[0]));
+    const cands = POSES.filter(p => !p.hidden && !p.partner && !p.flow && !p.warm && !have.has(p.id) && placeOk(p, place) && !(place === 'm' && p.place.every(x => x === 'si')))
+      .map(p => ({ p, sc: p.tags.filter(t => tags.has(t)).length + (style === 'static' && !p.dyn ? 0.3 : 0) }))
+      .filter(x => x.sc >= 1).sort((a, b) => b.sc - a.sc);
+    for (const { p } of cands) {
+      const next = insertBySeq(chosen, [p.id, 4]);
       if (total(next, 1) <= target) chosen = next;
+      if (total(chosen, 1) >= target - 30) break;
     }
   }
-  // Faktor für die Haltezeiten suchen
-  let lo = 0.3, hi = 3;
+  let lo = 0.3, hi = 1.3;
   for (let i = 0; i < 25; i++) { const m = (lo + hi) / 2; if (total(chosen, m) > target) hi = m; else lo = m; }
-  const hasFlow = chosen.some(([id]) => POSE[id].flow);
-  const f = hasFlow ? Math.min(lo, 1.1) : lo; // fließende Programme: lieber mehr Sonnengrüße als lange Halten
-  const plan = chosen.map(([id]) => ({ id, hold: POSE[id].flow ? 0 : holdAt(POSE[id], f), rounds: 1 }));
+  const plan = chosen.map(([id]) => ({ id, hold: holdAt(POSE[id], lo), rounds: 1 }));
   let left = target - plan.reduce((s, x) => s + cost(POSE[x.id], x.hold, x.rounds), 0);
-  // Restzeit: mehr Sonnengrüße, dann Endentspannung/Atmung verlängern
   const fl = plan.find(x => POSE[x.id].flow);
   while (fl && left >= flowLen(POSE[fl.id]) && fl.rounds < 8) { fl.rounds++; left -= flowLen(POSE[fl.id]); }
-  // Noch viel Zeit übrig: zentrale Posen ein zweites Mal (vor der Entspannung)
+  // Immer noch Zeit: die wichtigsten Posen ein zweites Mal
   const core = plan.filter(x => !POSE[x.id].flow && POSE[x.id].seq < 6);
   let ci = 0, guard = 0;
-  while (core.length && left > 75 && guard++ < 20) {
+  while (core.length && left > 60 && guard++ < 30) {
     const src = core[ci++ % core.length], p = POSE[src.id];
     const c = cost(p, src.hold);
-    if (c > left + 10) break;
+    if (c > left + 10) continue;
     let at = plan.findIndex(x => POSE[x.id].seq === 6); if (at < 0) at = plan.length;
     if (plan[at - 1]?.id === src.id) continue;
     plan.splice(at, 0, { id: src.id, hold: src.hold, rounds: 1, rep: true });
     left -= c;
   }
-  const relax = [...plan].reverse().find(x => ['savasana', 'atmung', 'beine_wand', 'kind'].includes(x.id));
-  if (relax && left > 10) { const add = Math.min(left, 300 - relax.hold); relax.hold += Math.max(0, Math.round(add / 5) * 5); }
+  const relax = [...plan].reverse().find(x => RELAX.has(x.id));
+  if (relax && left > 10) relax.hold = Math.min(90, relax.hold + Math.round(left / 5) * 5);
   return plan;
+}
+
+// Warm-up bzw. Dehnen passend zum Training: zones = {Muskelzone: Belastung}.
+// Ganzkörper als Basis, belastete Bereiche bekommen deutlich mehr Gewicht. Bei wenig Zeit fliegen zuerst die unpassenden Übungen raus.
+const ZONE_TAGS = {
+  chest: { brust: 1 }, shoulders: { schulter: 1 }, biceps: { arme: 1 }, triceps: { arme: 1, schulter: .3 }, forearms: { arme: 1 },
+  abs: { ruecken: .3, brust: .3 }, obliques: { ruecken: .6 }, traps: { nacken: 1, schulter: .3 }, lats: { ruecken: 1, schulter: .3 },
+  upperback: { ruecken: 1, schulter: .3 }, lowerback: { ruecken: 1 }, glutes: { huefte: 1 }, adductors: { huefte: .8 },
+  quads: { vbein: 1 }, hamstrings: { hbein: 1 }, calves: { wade: 1, fuss: .3 }
+};
+export function zonesToTags(zones) {
+  const w = {}; let max = 0;
+  for (const [z, v] of Object.entries(zones)) for (const [t, f] of Object.entries(ZONE_TAGS[z] || {})) { w[t] = (w[t] || 0) + v * f; max = Math.max(max, w[t]); }
+  if (max) for (const t in w) w[t] /= max;
+  return w;
+}
+const NO_COOL = new Set(['berg', 'baum', 'krieger1', 'krieger2', 'bruecke', 'kind_x']);
+export function planTargeted(zones, kind, minutes, { place = 'm' } = {}) {
+  const focus = zonesToTags(zones);
+  const body = ['ruecken', 'nacken', 'schulter', 'brust', 'huefte', 'vbein', 'hbein', 'wade', 'arme'];
+  const w = Object.fromEntries(body.map(t => [t, 0.35 + 2.5 * (focus[t] || 0)]));
+  if (kind === 'warm') w.ganz = 1.2;
+  const pool = POSES.filter(p => !p.hidden && !p.partner && !p.flow && placeOk(p, place) && !(place === 'm' && p.place.every(x => x === 'si'))
+    && (kind === 'warm' ? (p.dyn || p.warm) : (!p.dyn && !p.warm && !RELAX.has(p.id) && !NO_COOL.has(p.id) && !p.prop)));
+  const holdOf = p => kind === 'warm' ? Math.min(hDef(p), 30) : Math.min(hDef(p), 30);
+  const c = p => (p.side ? 2 * holdOf(p) + SWITCH : holdOf(p)) + TRANS;
+  const target = minutes * 60, picked = [];
+  let used = 0;
+  while (true) {
+    const scored = pool.filter(p => !picked.includes(p) && used + c(p) <= target + 10)
+      .map(p => ({ p, s: p.tags.reduce((a, t) => a + (w[t] || 0), 0) / Math.sqrt(p.tags.length) }))
+      .sort((a, b) => b.s - a.s);
+    if (!scored.length || scored[0].s < 0.05) break;
+    const { p } = scored[0];
+    picked.push(p); used += c(p);
+    p.tags.forEach(t => { if (w[t] != null) w[t] *= 0.45; });
+  }
+  picked.sort((a, b) => a.seq - b.seq);
+  const plan = picked.map(p => ({ id: p.id, hold: holdOf(p), rounds: 1 }));
+  // Noch Zeit: die passendsten Übungen doppeln (zweite Runde ans Ende), statt länger zu halten
+  const byFocus = [...picked].sort((a, b) => b.tags.reduce((x, t) => x + (focus[t] || 0), 0) - a.tags.reduce((x, t) => x + (focus[t] || 0), 0));
+  let left = target - used, i = 0;
+  while (byFocus.length && left > 40 && i < byFocus.length * 2) {
+    const p = byFocus[i++ % byFocus.length];
+    if (c(p) > left + 10) continue;
+    if (plan[plan.length - 1]?.id === p.id) continue;
+    plan.push({ id: p.id, hold: holdOf(p), rounds: 1, rep: true }); left -= c(p);
+  }
+  const holdSum = plan.reduce((s, x) => s + (POSE[x.id].side ? 2 : 1) * x.hold, 0);
+  const f = left > 0 && holdSum ? Math.min(1.15, 1 + left / holdSum) : 1;
+  return plan.map(x => ({ ...x, hold: Math.round(Math.min(hMax(POSE[x.id]), x.hold * f) / 5) * 5 }));
 }
 export function planSeconds(plan) { return plan.reduce((s, x) => s + cost(POSE[x.id], x.hold, x.rounds), 0); }
 
@@ -406,6 +533,7 @@ export function buildCustom({ focus = [], style = 'ruhig', place = 'm', duo = fa
   return items;
 }
 
+export function programPlace(prog, travel) { return prog.travel ? prog.place : travel ? 'travel' : 'm'; }
 export function programItems(prog, { travel = false, duo = false, minutes = 10 } = {}) {
   const place = prog.travel ? prog.place : travel ? 'travel' : 'm';
   let items = adapt(prog.items, place);
