@@ -350,7 +350,7 @@ function personCtrls(e, b, bi, ii, who, p) {
   }
   out += '</div>';
   if (p.rr && !F.timed) {
-    out += `<div class="rr"><div class="rrh ${loaded ? '' : 'nw'}"><span>#</span>${loaded ? '<span>Gewicht</span>' : ''}<span>${unit}</span><span>✓</span></div>${p.rr.map((r, ri) => `<div class="rrow ${loaded ? '' : 'nw'} ${r.done ? 'done' : ''}"><span class="rn">${ri + 1}</span>${loaded ? stepper('rrw', `${num(r.w ?? 0)}<small>kg</small>`, attrs + ` data-ri="${ri}"`, 'sm') : ''}${stepper('rrreps', `${r.reps}<small>${unit}</small>`, attrs + ` data-ri="${ri}"`, 'sm')}<button class="rdone" data-a="rrdone" ${attrs} data-ri="${ri}" aria-label="Runde erledigt">${r.done ? '✓' : ''}</button></div>`).join('')}
+    out += `<div class="rr"><div class="rrh ${loaded ? '' : 'nw'}"><span>#</span>${loaded ? '<span>Gewicht</span>' : ''}<span>${unit}</span><button class="rall ${hasOpen ? '' : 'on'}" data-a="rrall" ${attrs} title="Alle Runden abhaken">${hasOpen ? 'alle' : '✓ alle'}</button></div>${p.rr.map((r, ri) => `<div class="rrow ${loaded ? '' : 'nw'} ${r.done ? 'done' : ''}"><span class="rn">${ri + 1}</span>${loaded ? stepper('rrw', `${num(r.w ?? 0)}<small>kg</small>`, attrs + ` data-ri="${ri}"`, 'sm') : ''}${stepper('rrreps', `${r.reps}<small>${unit}</small>`, attrs + ` data-ri="${ri}"`, 'sm')}<button class="rdone" data-a="rrdone" ${attrs} data-ri="${ri}" aria-label="Runde erledigt">${r.done ? '✓' : ''}</button></div>`).join('')}
       <div class="dim rrhint">${hasOpen ? 'Oben stellst du alle offenen Runden ein. Gewicht einer Runde ändern übernimmt es für die folgenden.' : 'Alle Runden erledigt.'}</div></div>`;
   }
   if (isLoaded(p.v) && p.w != null) { const pt = plateText(eqp(), p.v, p.w); if (pt) out += `<div class="plates">${pt}</div>`; }
@@ -864,6 +864,7 @@ document.addEventListener('click', ev => {
         touch(e); render(); return; }
       case 'rrw': { const p = person(); const o = weightOptions(eqp(), p.v); const r = p.rr[x.ri]; r.w = stepOption(o, r.w ?? o[0], x.dir);
         p.rr.forEach((q, k) => { if (k > x.ri && !q.done) q.w = r.w; }); p.w = p.rr[p.rr.length - 1].w; delete p.prog; touch(e); render(); return; }
+      case 'rrall': { const p = person(); const open = p.rr.some(r => !r.done); p.rr.forEach(r => r.done = open); touch(e); render(); return; }
       case 'rrdone': { const p = person(); const r = p.rr[x.ri]; r.done = !r.done; touch(e); render(); return; }
       case 'rrreps': { const p = person(); const ex = EX[p.ex]; const st = ex.u === 's' || ex.u === 'm' ? 5 : 1; const r = p.rr[x.ri]; r.reps = Math.max(0, r.reps + x.dir * st); touch(e); render(); return; }
       case 'hiitw': e.hiit.work = Math.max(10, e.hiit.work + 5 * x.dir); touch(e); render(); return;

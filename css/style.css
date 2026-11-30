@@ -249,7 +249,7 @@ nav.tabs button.on.t-yoga { color: var(--teal); }
 
 /* Runden-Tabelle */
 .rr { display: grid; gap: 6px; margin-top: 8px; padding: 8px; background: var(--bg2); border-radius: 10px; }
-.rrh, .rrow { display: grid; grid-template-columns: 26px 1fr 1fr 36px; align-items: center; gap: 6px; }
+.rrh, .rrow { display: grid; grid-template-columns: 26px 1fr 1fr 40px; align-items: center; gap: 6px; }
 .rrh { font-size: 11px; color: var(--tx3); text-transform: uppercase; letter-spacing: .06em; }
 .rrh span:last-child, .rrh span:first-child { text-align: center; }
 .rrow .rn { text-align: center; font-weight: 700; color: var(--tx2); font-variant-numeric: tabular-nums; }
@@ -265,4 +265,6 @@ nav.tabs button.on.t-yoga { color: var(--teal); }
 .ex.drop-before { box-shadow: 0 -4px 0 var(--ember); }
 .ex.drop-after { box-shadow: 0 4px 0 var(--ember); }
 .block.drop-end { outline: 2px dashed var(--ember); outline-offset: -2px; }
-.rrh.nw, .rrow.nw { grid-template-columns: 26px 1fr 36px; }
+.rrh.nw, .rrow.nw { grid-template-columns: 26px 1fr 40px; }
+.rall { font-size: 11px; font-weight: 700; color: var(--green); border: 1.5px solid #5fd39a66; border-radius: 8px; padding: 4px 0; text-transform: none; letter-spacing: 0; }
+.rall.on { background: #5fd39a26; border-color: var(--green); }
