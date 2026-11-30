@@ -58,7 +58,10 @@ export const VARIANTS = {
   bank: { n: 'SZ + Bank', icon: '🛏', load: true },
   band: { n: 'Band', icon: '➰' },
   bar: { n: 'Klimmzugstange', icon: '⊓' },
-  seil: { n: 'Springseil', icon: '➿' }
+  seil: { n: 'Springseil', icon: '➿' },
+  feet: { n: 'Füße erhöht', icon: '⤴' },
+  hands: { n: 'Hände erhöht', icon: '⤵' },
+  disc: { n: 'Scheibe auf dem Rücken', icon: '◎', load: true }
 };
 
 export const AVAIL = { u: 'überall', m: 'Möbel nötig', t: 'Türrahmen nötig', s: 'Stange nötig' };
@@ -153,7 +156,7 @@ export const EXERCISES = [
     dont: ['Bandspannung nicht verlieren'] },
 
   // ───────── HORIZONTAL DRÜCKEN ─────────
-  { id: 'pushup', n: 'Liegestütz', p: 'hpush', r: ['chest'], m: { chest: 1, triceps: 1, shoulders: .5, abs: .5 }, v: ['bw', 'band'], av: 'u', t: ['K', 'HIIT'], star: true, pref: 8,
+  { id: 'pushup', n: 'Liegestütz', p: 'hpush', r: ['chest'], m: { chest: 1, triceps: 1, shoulders: .5, abs: .5 }, v: ['bw', 'feet', 'hands', 'disc', 'band'], av: 'u', t: ['K', 'HIIT'], star: true, pref: 8, w0: { disc: 5 },
     do: ['Hände etwas breiter als schulterbreit', 'Gerade Linie Kopf bis Ferse, Gesäß fest', 'Ellbogen ca. 45° zum Körper'],
     dont: ['Ellbogen nicht seitlich abspreizen', 'Hüfte nicht durchhängen lassen'],
     easy: 'Hände erhöht (besser als Knie-Liegestütz)', hard: 'Füße erhöht, Band über dem Rücken, langsam' },
@@ -167,7 +170,7 @@ export const EXERCISES = [
     do: ['Breite Handposition, zu einer Seite absenken', 'Anderer Arm bleibt gestreckt'],
     dont: ['Hüfte nicht mitdrehen'],
     easy: 'weniger weit verlagern', hard: 'Arm weiter strecken' },
-  { id: 'closepushup', n: 'Enger Liegestütz', p: 'hpush', r: ['chest', 'arms'], m: { triceps: 1, chest: 1 }, v: ['bw'], av: 'u', t: ['K', 'HIIT'], pref: 3,
+  { id: 'closepushup', n: 'Enger Liegestütz', p: 'hpush', r: ['chest', 'arms'], m: { triceps: 1, chest: 1 }, v: ['bw', 'feet', 'hands'], av: 'u', t: ['K', 'HIIT'], pref: 3,
     do: ['Hände schulterbreit oder enger', 'Ellbogen eng am Körper nach hinten'],
     dont: ['Ellbogen nicht ausstellen'],
     easy: 'Hände erhöht', hard: 'Füße erhöht' },
@@ -261,9 +264,9 @@ export const EXERCISES = [
     dont: ['Nicht ruckartig loslassen'] },
 
   // ───────── RUMPF ─────────
-  { id: 'plank', n: 'Plank', p: 'core', r: ['core'], m: { abs: 1, obliques: .5, shoulders: .5 }, v: ['bw'], av: 'u', t: ['K', 'HIIT'], star: true, u: 's', pref: 7,
+  { id: 'plank', n: 'Plank', p: 'core', r: ['core'], m: { abs: 1, obliques: .5, shoulders: .5 }, v: ['bw', 'disc'], av: 'u', t: ['K', 'HIIT'], star: true, u: 's', pref: 7, w0: { disc: 10 },
     do: ['Gerade Linie Kopf bis Ferse', 'Gesäß und Bauch aktiv anspannen'],
-    dont: ['Hüfte nicht durchhängen oder hochstrecken', 'Nicht über 60 Sek. verlängern – lieber schwerer machen'],
+    dont: ['Hüfte nicht durchhängen oder hochstrecken', 'Nicht über 60 Sek. verlängern – lieber schwerer machen (Scheibe auf den Rücken legen)'],
     easy: 'Knie am Boden, Hände erhöht', hard: 'Arm/Bein heben, Shoulder Taps' },
   { id: 'deadbug', n: 'Dead Bug', p: 'core', r: ['core'], m: { abs: 1 }, v: ['bw'], av: 'u', t: ['K'], star: true, side: true, pref: 5,
     do: ['Arme senkrecht, Knie 90°', 'Gegenüberliegenden Arm und Bein langsam strecken'],

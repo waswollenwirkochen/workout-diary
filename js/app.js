@@ -234,7 +234,7 @@ function renderBlock(e, b, bi) {
   const F = FORMATS[e.format];
   const feas = blockFeasible(eqp(), b.items.flatMap(it => ['e', 'j'].map(w => it[w]).filter(Boolean).map(p => ({ v: p.v, w: p.w }))));
   const loaded = b.items.some(it => (it.e && isLoaded(it.e.v)) || (it.j && isLoaded(it.j.v)));
-  let out = `<div class="block"><div class="bhead"><b>Set ${bi + 1}</b>
+  let out = `<div class="block" data-bi="${bi}"><div class="bhead"><b>Set ${bi + 1}</b>
     ${stepper('rounds', `${b.rounds}<small>Runden</small>`, `data-bi="${bi}"`)}
     <span class="grow"></span>
     ${loaded ? `<span class="badge ${feas.ok ? 'ok' : 'warn'}">${feas.ok ? '✓ Scheiben' : '⚠ Umbau'}</span>` : ''}
@@ -250,7 +250,7 @@ function renderBlock(e, b, bi) {
       <div class="plates">${plateText(eqp(), 'kb', b.kbWeight)}</div></div>`;
   }
   b.items.forEach((it, ii) => out += renderItem(e, b, bi, it, ii));
-  out += `<div class="ex"><button class="btn sm ghost" data-a="addex" data-bi="${bi}" style="width:100%">+ Übung hinzufügen</button></div></div>`;
+  out += `<div class="ex addrow" data-bi="${bi}"><button class="btn sm ghost" data-a="addex" data-bi="${bi}" style="width:100%">+ Übung hinzufügen</button></div></div>`;
   return out;
 }
 
@@ -266,7 +266,7 @@ const infoBtn = id => `<button class="infobtn" data-a="info" data-id="${id}" tit
 function renderItem(e, b, bi, it, ii) {
   const ex = EX[it.e.ex];
   const key = `${e.id}-${bi}-${ii}`;
-  let out = `<div class="ex"><div class="exhead"><span class="exnum">${bi + 1}.${ii + 1}</span><span class="pat">${PATTERNS[ex.p].n}${ex.side ? ' · pro Seite' : ''}${ex.partner ? ' · Partner' : ''}</span></div>
+  let out = `<div class="ex" data-bi="${bi}" data-ii="${ii}"><div class="exhead"><span class="exnum">${bi + 1}.${ii + 1}</span><span class="pat">${PATTERNS[ex.p].n}${ex.side ? ' · pro Seite' : ''}${ex.partner ? ' · Partner' : ''}</span><span class="drag" title="Verschieben" aria-label="Verschieben">⠿</span></div>
     <div class="exname"><button class="n" data-a="pick" data-bi="${bi}" data-ii="${ii}" data-who="e">${esc(ex.n)}${ex.star ? ' <span style="color:var(--ember2)">★</span>' : ''}</button>
     ${infoBtn(ex.id)}<button class="iconbtn" data-a="exdel" data-bi="${bi}" data-ii="${ii}" title="Entfernen">✕</button></div>`;
   if (!e.duo) {
@@ -312,34 +312,51 @@ function openInfo(id) {
   paintBody($('svg.body', el), g);
 }
 
+function ensureRR(p, rounds) {
+  if (!p.rr) p.rr = [];
+  while (p.rr.length < rounds) p.rr.push({ w: p.rr.length ? p.rr[p.rr.length - 1].w : p.w, reps: p.reps });
+  if (p.rr.length > rounds) p.rr.length = rounds;
+}
+function perfText(lp) {
+  const ld = isLoaded(lp.v);
+  if (lp.rr?.length) {
+    const ws = [...new Set(lp.rr.map(r => r.w))];
+    const wt = ld ? (ws.length === 1 ? num(ws[0] ?? 0) : lp.rr.map(r => num(r.w ?? 0)).join('/')) + ' kg · ' : '';
+    return wt + lp.rr.map(r => r.reps).join(' / ');
+  }
+  return (lp.w != null && ld ? num(lp.w) + ' kg · ' : '') + (lp.reps != null ? lp.rounds + '× ' + lp.reps : FORMATS[lp.format]?.timed ? 'HIIT' : '');
+}
 function personCtrls(e, b, bi, ii, who, p) {
   const ex = EX[p.ex], F = FORMATS[e.format];
   const attrs = `data-bi="${bi}" data-ii="${ii}" data-who="${who}"`;
-  const vs = ex.v.filter(v => variantPossible(eqp(), v) && (e.mode !== 'travel' || v === 'bw'));
+  const vs = ex.v.filter(v => variantPossible(eqp(), v) && (e.mode !== 'travel' || ['bw', 'feet', 'hands'].includes(v)));
   let out = '<div class="ctrls">';
   if (vs.length > 1) out += vs.map(v => `<button class="chip small ${p.v === v ? 'on' : ''}" data-a="var" data-v="${v}" ${attrs}>${VARIANTS[v].n}</button>`).join('');
   else out += `<span class="dim">${VARIANTS[p.v]?.n || ''}${ex.av && p.v === 'bw' ? ' · ' + AVAIL[ex.av] : ''}</span>`;
   out += '</div><div class="ctrls">';
   const kbFixed = e.format === 'kb' && who === 'e' && p.v === 'kb';
-  if (isLoaded(p.v) && !kbFixed) {
-    const lbl = p.v === 'kh2' ? 'kg je Hantel' : p.v === 'kb' ? 'kg KB' : 'kg Scheiben';
+  const unit = ex.u === 's' ? 's' : ex.u === 'm' ? 'm' : 'Wdh.';
+  const loaded = isLoaded(p.v) && !kbFixed;
+  if (!F.timed && p.reps != null) ensureRR(p, b.rounds);
+  const hasOpen = p.rr ? p.rr.some(r => !r.done) : true;
+  if (loaded) {
+    const lbl = p.v === 'kh2' ? 'kg je Hantel' : p.v === 'kb' ? 'kg KB' : p.v === 'disc' ? 'kg auf Rücken' : 'kg Scheiben';
     out += stepper('w', `${num(p.w ?? 0)}<small>${lbl}</small>`, attrs, (p.prog ? 'up ' : '') + (who === 'j' ? 'j' : ''));
   } else if (kbFixed) out += `<span class="badge">${num(p.w)} kg KB</span>`;
   if (F.timed) out += `<span class="badge">${e.hiit.work} s</span>`;
   else if (p.reps != null) {
-    const u = ex.u === 's' ? 's' : ex.u === 'm' ? 'm' : 'Wdh.';
-    out += stepper('reps', `${p.reps}<small>${u}${ex.side ? '/Seite' : ''}</small>`, attrs, who === 'j' ? 'j' : '');
+    out += stepper('reps', `${p.reps}<small>${unit}${ex.side ? '/Seite' : ''}</small>`, attrs, who === 'j' ? 'j' : '');
     if (ex.u === 's') out += `<button class="btn sm timebtn ${who === 'j' ? 'j' : ''}" data-a="extimer" ${attrs}>▶ ${p.reps} s${ex.side ? ' ×2' : ''}</button>`;
-    out += `<button class="chip small ${p.rr ? 'on' : ''}" data-a="rr" ${attrs}>je Runde</button>`;
   }
   out += '</div>';
   if (p.rr && !F.timed) {
-    out += `<div class="rr">${p.rr.map((r, ri) => `<div class="row"><span>Runde ${ri + 1}</span>${isLoaded(p.v) && !kbFixed ? stepper('rrw', `${num(r.w ?? 0)}<small>kg</small>`, attrs + ` data-ri="${ri}"`) : ''}${stepper('rrreps', `${r.reps}<small>${ex.u === 's' ? 's' : ex.u === 'm' ? 'm' : 'Wdh.'}</small>`, attrs + ` data-ri="${ri}"`)}</div>`).join('')}</div>`;
+    out += `<div class="rr"><div class="rrh ${loaded ? '' : 'nw'}"><span>#</span>${loaded ? '<span>Gewicht</span>' : ''}<span>${unit}</span><span>✓</span></div>${p.rr.map((r, ri) => `<div class="rrow ${loaded ? '' : 'nw'} ${r.done ? 'done' : ''}"><span class="rn">${ri + 1}</span>${loaded ? stepper('rrw', `${num(r.w ?? 0)}<small>kg</small>`, attrs + ` data-ri="${ri}"`, 'sm') : ''}${stepper('rrreps', `${r.reps}<small>${unit}</small>`, attrs + ` data-ri="${ri}"`, 'sm')}<button class="rdone" data-a="rrdone" ${attrs} data-ri="${ri}" aria-label="Runde erledigt">${r.done ? '✓' : ''}</button></div>`).join('')}
+      <div class="dim rrhint">${hasOpen ? 'Oben stellst du alle offenen Runden ein. Gewicht einer Runde ändern übernimmt es für die folgenden.' : 'Alle Runden erledigt.'}</div></div>`;
   }
   if (isLoaded(p.v) && p.w != null) { const pt = plateText(eqp(), p.v, p.w); if (pt) out += `<div class="plates">${pt}</div>`; }
   if (p.prog) out += `<div class="prog">↑ Steigerung: letztes Mal ${p.prog.last.length}× ${Math.min(...p.prog.last)}+ mit ${num(p.prog.from)} kg geschafft</div>`;
   const lp = lastPerf(S, who, p.ex, p.v, e.id);
-  if (lp) out += `<div class="lastp">Letztes Mal (${fmtDate(lp.ts)}): ${lp.w != null && isLoaded(lp.v) ? num(lp.w) + ' kg · ' : ''}${lp.rr?.length ? lp.rr.map(r => r.reps).join(' / ') : (lp.reps != null ? lp.rounds + '× ' + lp.reps : FORMATS[lp.format]?.timed ? 'HIIT' : '')}</div>`;
+  if (lp) out += `<div class="lastp">Letztes Mal (${fmtDate(lp.ts)}): ${perfText(lp)}</div>`;
   return out;
 }
 
@@ -358,7 +375,7 @@ function recentList(who) {
   return out.slice(0, 12);
 }
 function sheetList(e, sh) {
-  const okEx = ex => ex.v.some(v => variantPossible(eqp(), v) && (e.mode !== 'travel' || (v === 'bw' && ['u', 'm', 't'].includes(ex.av))));
+  const okEx = ex => ex.v.some(v => variantPossible(eqp(), v) && (e.mode !== 'travel' || (['bw', 'feet', 'hands'].includes(v) && ['u', 'm', 't'].includes(ex.av))));
   let list = EXERCISES.filter(okEx);
   if (sh.q) { const q = sh.q.toLowerCase(); return [['Suche', list.filter(x => x.n.toLowerCase().includes(q) || Object.keys(x.m).some(z => ZONES[z].toLowerCase().includes(q)))]]; }
   if (sh.grp === 'recent') return [['Zuletzt verwendet', recentList(sh.who).map(id => EX[id]).filter(x => x && okEx(x))]];
@@ -388,7 +405,7 @@ function renderSheet() {
 function closeSheet() { ui.sheet = null; $('.sheet-bg')?.remove(); }
 
 function chooseVariant(e, ex, who, avoid) {
-  const ok = v => ex.v.includes(v) && variantPossible(eqp(), v) && (e.mode !== 'travel' || v === 'bw');
+  const ok = v => ex.v.includes(v) && variantPossible(eqp(), v) && (e.mode !== 'travel' || ['bw', 'feet', 'hands'].includes(v));
   if (e.format === 'kb' && who === 'e' && ok('kb')) return 'kb';
   const lv = lastVariant(S, who, ex.id);
   if (lv && ok(lv) && lv !== avoid) return lv;
@@ -444,7 +461,7 @@ function viewHist() {
   for (const en of done) for (const b of en.blocks) for (const it of b.items) { const p = it[who]; if (p && !seen.has(p.ex + p.v)) seen.set(p.ex + p.v, { p, ts: en.ts, rounds: p.rr?.length || b.rounds, timed: FORMATS[en.format].timed }); }
   const hasJ = done.some(e => e.duo && e.format !== 'yoga');
   if (seen.size) out += `<div class="card"><h2>Letzte Werte ${hasJ ? `<span class="r"><span class="seg" style="display:inline-flex;padding:2px"><button data-a="hwho" data-v="e" class="${who === 'e' ? 'on' : ''}" style="padding:4px 10px">Eric</button><button data-a="hwho" data-v="j" class="${who === 'j' ? 'on' : ''}" style="padding:4px 10px">Jenny</button></span></span>` : ''}</h2>
-    <table class="t">${[...seen.values()].sort((a, b) => EX[a.p.ex].n.localeCompare(EX[b.p.ex].n)).map(({ p, ts, rounds, timed }) => `<tr><td>${esc(EX[p.ex].n)}<br><span class="dim">${VARIANTS[p.v].n} · ${fmtDate(ts)}</span></td><td>${isLoaded(p.v) && p.w != null ? '<b>' + num(p.w) + ' kg</b><br>' : ''}${timed ? 'HIIT' : p.rr?.length ? p.rr.map(r => r.reps).join('/') : rounds + '×' + (p.reps ?? '')}</td></tr>`).join('')}</table></div>`;
+    <table class="t">${[...seen.values()].sort((a, b) => EX[a.p.ex].n.localeCompare(EX[b.p.ex].n)).map(({ p, ts, rounds, timed }) => `<tr><td>${esc(EX[p.ex].n)}<br><span class="dim">${VARIANTS[p.v].n} · ${fmtDate(ts)}</span></td><td>${isLoaded(p.v) && p.w != null ? '<b>' + (p.rr?.length && new Set(p.rr.map(r => r.w)).size > 1 ? p.rr.map(r => num(r.w ?? 0)).join('/') : num(p.w)) + ' kg</b><br>' : ''}${timed ? 'HIIT' : p.rr?.length ? p.rr.map(r => r.reps).join('/') : rounds + '×' + (p.reps ?? '')}</td></tr>`).join('')}</table></div>`;
   let wk = '';
   for (const e of done) { const w = isoWeek(e.ts); if (w !== wk) { wk = w; out += `<div class="week">${w.replace('-', ' · ')}</div>`; } out += histCard(e); }
   return out;
@@ -697,6 +714,51 @@ function startYoga() {
   });
 }
 
+// ── Übungskarten verschieben (Drag & Drop am Griff ⠿) ─────
+document.addEventListener('pointerdown', ev => {
+  const h = ev.target.closest('.drag'); if (!h || ui.view !== 'edit') return;
+  const card = h.closest('.ex'); const e = entry(ui.editId); if (!card || !e) return;
+  ev.preventDefault();
+  const from = { bi: +card.dataset.bi, ii: +card.dataset.ii };
+  const r = card.getBoundingClientRect();
+  const ghost = card.cloneNode(true); ghost.classList.add('ghost');
+  Object.assign(ghost.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
+  document.body.appendChild(ghost); card.classList.add('placeholder');
+  const off = ev.clientY - r.top; let y = ev.clientY, x = ev.clientX, target = null, raf;
+  try { h.setPointerCapture(ev.pointerId); } catch (_) { }
+  const clear = () => document.querySelectorAll('.drop-before,.drop-after,.drop-end').forEach(n => n.classList.remove('drop-before', 'drop-after', 'drop-end'));
+  const locate = () => {
+    clear(); target = null;
+    const el = document.elementFromPoint(x, y); if (!el) return;
+    const c = el.closest('.ex[data-ii]');
+    if (c && c !== card) { const rr = c.getBoundingClientRect(); const before = y < rr.top + rr.height / 2; c.classList.add(before ? 'drop-before' : 'drop-after'); target = { bi: +c.dataset.bi, ii: +c.dataset.ii + (before ? 0 : 1) }; return; }
+    if (c === card) { target = null; return; }
+    const blk = el.closest('.block[data-bi]');
+    if (blk) { blk.classList.add('drop-end'); const bi = +blk.dataset.bi; target = { bi, ii: e.blocks[bi].items.length }; }
+  };
+  const loop = () => {
+    if (y < 90) scrollBy(0, -14); else if (y > innerHeight - 130) scrollBy(0, 14);
+    ghost.style.top = (y - off) + 'px'; locate(); raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+  const move = m => { y = m.clientY; x = m.clientX; };
+  const up = () => {
+    cancelAnimationFrame(raf); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+    ghost.remove(); card.classList.remove('placeholder'); clear();
+    if (!target) return;
+    let to = { ...target };
+    if (to.bi === from.bi && to.ii > from.ii) to.ii--;
+    if (to.bi === from.bi && to.ii === from.ii) return;
+    const it = e.blocks[from.bi].items.splice(from.ii, 1)[0];
+    e.blocks[to.bi].items.splice(to.ii, 0, it);
+    const nb = e.blocks[to.bi];
+    if (e.format === 'kb' && it.e.v === 'kb' && nb.kbWeight != null) { it.e.w = nb.kbWeight; it.e.rr?.forEach(q => q.w = nb.kbWeight); }
+    touch(e); render(); buzz(15);
+  };
+  h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+});
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) { } };
+
 // ── Events ───────────────────────────────────────────────
 function P(el) { const d = el.dataset; return { bi: +d.bi, ii: +d.ii, who: d.who, ri: +d.ri, dir: +d.d, v: d.v, i: +d.i, id: d.id, k: d.k }; }
 
@@ -794,13 +856,15 @@ document.addEventListener('click', ev => {
         if (p.reps != null && np.reps != null && !np.prog) np.reps = p.reps;
         if (e.format === 'kb' && x.who === 'e' && x.v === 'kb') np.w = e.blocks[x.bi].kbWeight;
         e.blocks[x.bi].items[x.ii][x.who] = np; touch(e); render(); return; }
-      case 'w': { const p = person(); const o = weightOptions(eqp(), p.v); p.w = stepOption(o, p.w ?? o[0], x.dir); delete p.prog; if (p.rr) p.rr.forEach(r => r.w = p.w); touch(e); render(); return; }
+      case 'w': { const p = person(); const o = weightOptions(eqp(), p.v); p.w = stepOption(o, p.w ?? o[0], x.dir); delete p.prog; if (p.rr) p.rr.forEach(r => { if (!r.done) r.w = p.w; }); touch(e); render(); return; }
       case 'reps': { const p = person(); const ex = EX[p.ex]; const st = ex.u === 's' ? 5 : ex.u === 'm' ? 5 : 1;
-        p.reps = Math.max(1, p.reps + x.dir * st); if (p.rr) p.rr.forEach(r => r.reps = p.reps); touch(e); render(); return; }
+        p.reps = Math.max(1, p.reps + x.dir * st); if (p.rr) p.rr.forEach(r => { if (!r.done) r.reps = p.reps; }); touch(e); render(); return; }
       case 'rr': { const p = person(); const b = e.blocks[x.bi];
         if (p.rr) delete p.rr; else p.rr = Array.from({ length: b.rounds }, () => ({ reps: p.reps, w: p.w }));
         touch(e); render(); return; }
-      case 'rrw': { const p = person(); const o = weightOptions(eqp(), p.v); const r = p.rr[x.ri]; r.w = stepOption(o, r.w ?? o[0], x.dir); touch(e); render(); return; }
+      case 'rrw': { const p = person(); const o = weightOptions(eqp(), p.v); const r = p.rr[x.ri]; r.w = stepOption(o, r.w ?? o[0], x.dir);
+        p.rr.forEach((q, k) => { if (k > x.ri && !q.done) q.w = r.w; }); p.w = p.rr[p.rr.length - 1].w; delete p.prog; touch(e); render(); return; }
+      case 'rrdone': { const p = person(); const r = p.rr[x.ri]; r.done = !r.done; touch(e); render(); return; }
       case 'rrreps': { const p = person(); const ex = EX[p.ex]; const st = ex.u === 's' || ex.u === 'm' ? 5 : 1; const r = p.rr[x.ri]; r.reps = Math.max(0, r.reps + x.dir * st); touch(e); render(); return; }
       case 'hiitw': e.hiit.work = Math.max(10, e.hiit.work + 5 * x.dir); touch(e); render(); return;
       case 'hiitr': e.hiit.rest = Math.max(0, e.hiit.rest + 5 * x.dir); touch(e); render(); return;
@@ -834,6 +898,7 @@ document.addEventListener('click', ev => {
         e.done = true; e.end = Date.now(); e.updatedAt = Date.now();
         delete e.notes; delete e.warn; delete e.touched;
         e.blocks = e.blocks.filter(b => b.items.length);
+        if (!FORMATS[e.format].timed) e.blocks.forEach(b => b.items.forEach(it => ['e', 'j'].forEach(w => { const p = it[w]; if (p && p.reps != null) { ensureRR(p, b.rounds); p.rr.forEach(r => delete r.done); } })));
         S.settings.rope = e.warmup.min || S.settings.rope;
         persist(); ui.view = e.duo ? 'duo' : 'start'; ui.editId = null; render(); scrollTo(0, 0); toast('Training gespeichert 💪'); return;
       }

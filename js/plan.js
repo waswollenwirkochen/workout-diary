@@ -122,7 +122,7 @@ const needsPartner = e => /zu zweit/.test(e.n);
 
 function variantOk(eq, ex, v, mode, format) {
   if (!ex.v.includes(v) || !variantPossible(eq, v)) return false;
-  if (mode === 'travel') return v === 'bw' && ['u', 'm', 't'].includes(ex.av);
+  if (mode === 'travel') return ['bw', 'feet', 'hands'].includes(v) && ['u', 'm', 't'].includes(ex.av);
   if (format === 'kb') return v === 'kb';
   return true;
 }

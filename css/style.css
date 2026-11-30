@@ -246,3 +246,23 @@ nav.tabs button { font-size: 10.5px; }
 nav.tabs button.on.t-yoga { color: var(--teal); }
 
 .chips.groups .chip.off { color: var(--tx3); text-decoration: line-through; opacity: .75; }
+
+/* Runden-Tabelle */
+.rr { display: grid; gap: 6px; margin-top: 8px; padding: 8px; background: var(--bg2); border-radius: 10px; }
+.rrh, .rrow { display: grid; grid-template-columns: 26px 1fr 1fr 36px; align-items: center; gap: 6px; }
+.rrh { font-size: 11px; color: var(--tx3); text-transform: uppercase; letter-spacing: .06em; }
+.rrh span:last-child, .rrh span:first-child { text-align: center; }
+.rrow .rn { text-align: center; font-weight: 700; color: var(--tx2); font-variant-numeric: tabular-nums; }
+.rrow .stepper.sm { height: 34px; width: 100%; } .rrow .stepper.sm button { width: 30px; font-size: 18px; } .rrow .stepper.sm .v { flex: 1; min-width: 0; }
+.rdone { width: 34px; height: 34px; border-radius: 9px; border: 1.5px solid var(--line); color: var(--green); font-weight: 800; font-size: 17px; }
+.rrow.done { background: #5fd39a12; border-radius: 9px; }
+.rrow.done .rdone { background: #5fd39a26; border-color: var(--green); }
+.rrhint { font-size: 11.5px; }
+/* Drag & Drop */
+.drag { margin-left: auto; padding: 4px 8px; color: var(--tx3); font-size: 20px; line-height: 1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ex.ghost { position: fixed; z-index: 80; margin: 0; pointer-events: none; box-shadow: 0 16px 40px #000a; opacity: 1; transform: rotate(1deg); }
+.ex.placeholder { opacity: .25; }
+.ex.drop-before { box-shadow: 0 -4px 0 var(--ember); }
+.ex.drop-after { box-shadow: 0 4px 0 var(--ember); }
+.block.drop-end { outline: 2px dashed var(--ember); outline-offset: -2px; }
+.rrh.nw, .rrow.nw { grid-template-columns: 26px 1fr 36px; }
