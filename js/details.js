@@ -214,6 +214,9 @@ export const DETAILS = {
     f: 'Gerader und seitlicher Bauch.' },
 
   // ───────── ISOLATION ─────────
+  curl: { s: 'Aufrecht stehen, je eine Kurzhantel in jeder Hand, Arme hängen neben dem Körper, Handflächen zeigen nach vorn.',
+    x: ['Ellbogen fest an der Seite halten und die Hanteln zu den Schultern curlen – nur die Unterarme bewegen sich.', 'Oben kurz den Bizeps anspannen.', 'Langsam und kontrolliert ablassen, bis die Arme fast gestreckt sind. Beidarmig oder abwechselnd.'],
+    f: 'Bizeps, etwas Unterarm.' },
   hammer: { s: 'Stehend, Hanteln seitlich neben dem Körper, Handflächen zeigen zueinander (wie einen Hammer halten).',
     x: ['Hanteln nach oben curlen, die Handflächen bleiben zueinander.', 'Ellbogen bleiben am Körper fixiert.', 'Langsam ablassen.'],
     f: 'Bizeps und Unterarm.' },

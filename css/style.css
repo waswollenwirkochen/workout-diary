@@ -268,3 +268,5 @@ nav.tabs button.on.t-yoga { color: var(--teal); }
 .rrh.nw, .rrow.nw { grid-template-columns: 26px 1fr 40px; }
 .rall { font-size: 11px; font-weight: 700; color: var(--green); border: 1.5px solid #5fd39a66; border-radius: 8px; padding: 4px 0; text-transform: none; letter-spacing: 0; }
 .rall.on { background: #5fd39a26; border-color: var(--green); }
+.chip.easier { color: #8fdcb6; } .chip.harder { color: var(--ember2); }
+.chip.easier.on { border-color: var(--green); background: #5fd39a1f; color: var(--tx); }

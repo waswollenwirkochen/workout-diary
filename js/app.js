@@ -1,4 +1,4 @@
-import { GROUPS, FOCUS_PRESETS, EX, EXERCISES, PATTERNS, MAIN_PATTERNS, REGIONS, VARIANTS, AVAIL, ZONES, FORMATS, WARMUP_GENERAL, STRETCHES } from './data.js';
+import { BW_VARIANTS, GROUPS, FOCUS_PRESETS, EX, EXERCISES, PATTERNS, MAIN_PATTERNS, REGIONS, VARIANTS, AVAIL, ZONES, FORMATS, WARMUP_GENERAL, STRETCHES } from './data.js';
 import { IMPL_TYPES, variantPossible, isLoaded, weightOptions, stepOption, nearestOption, plateText, blockFeasible, fmtKg, clearCache, DEFAULT_EQUIPMENT } from './equip.js';
 import { buildPlan, suggestFormat, todaySummary, zoneStatus, glow, agoText, lastPerf, lastVariant, makePerson, doneEntries, progression } from './plan.js';
 import { bodySVG, paintBody, stretchSVG } from './body.js';
@@ -336,9 +336,13 @@ function perfText(lp) {
 function personCtrls(e, b, bi, ii, who, p) {
   const ex = EX[p.ex], F = FORMATS[e.format];
   const attrs = `data-bi="${bi}" data-ii="${ii}" data-who="${who}"`;
-  const vs = ex.v.filter(v => variantPossible(eqp(), v) && (e.mode !== 'travel' || ['bw', 'feet', 'hands'].includes(v)));
+  const vs = ex.v.filter(v => variantPossible(eqp(), v) && (e.mode !== 'travel' || BW_VARIANTS.includes(v)));
   let out = '<div class="ctrls">';
-  if (vs.length > 1) out += vs.map(v => `<button class="chip small ${p.v === v ? 'on' : ''}" data-a="var" data-v="${v}" ${attrs}>${VARIANTS[v].n}</button>`).join('');
+  if (vs.length > 1) {
+    const lvOf = v => VARIANTS[v].lv || 0;
+    const sorted = [...vs].sort((a, b) => lvOf(a) - lvOf(b) || vs.indexOf(a) - vs.indexOf(b));
+    out += sorted.map(v => { const lv = lvOf(v); return `<button class="chip small ${p.v === v ? 'on' : ''} ${lv < 0 ? 'easier' : lv > 0 ? 'harder' : ''}" data-a="var" data-v="${v}" ${attrs}>${lv < 0 ? '↓ ' : lv > 0 ? '↑ ' : ''}${VARIANTS[v].n}</button>`; }).join('');
+  }
   else out += `<span class="dim">${VARIANTS[p.v]?.n || ''}${ex.av && p.v === 'bw' ? ' · ' + AVAIL[ex.av] : ''}</span>`;
   out += '</div><div class="ctrls">';
   const kbFixed = e.format === 'kb' && who === 'e' && p.v === 'kb';
@@ -347,7 +351,7 @@ function personCtrls(e, b, bi, ii, who, p) {
   if (!F.timed && p.reps != null) ensureRR(p, b.rounds);
   const hasOpen = p.rr ? p.rr.some(r => !r.done) : true;
   if (loaded) {
-    const lbl = p.v === 'kh2' ? 'kg je Hantel' : p.v === 'kb' ? 'kg KB' : p.v === 'disc' ? 'kg auf Rücken' : 'kg Scheiben';
+    const lbl = p.v === 'kh2' ? 'kg je Hantel' : p.v === 'kb' ? 'kg KB' : p.v === 'kbx' ? 'kg Zusatz (KB)' : p.v === 'disc' ? 'kg auf Rücken' : 'kg Scheiben';
     out += stepper('w', `${num(p.w ?? 0)}<small>${lbl}</small>`, attrs, (p.prog ? 'up ' : '') + (who === 'j' ? 'j' : ''));
   } else if (kbFixed) out += `<span class="badge">${num(p.w)} kg KB</span>`;
   if (F.timed) out += `<span class="badge">${e.hiit.work} s</span>`;
@@ -382,7 +386,7 @@ function recentList(who) {
   return out.slice(0, 12);
 }
 function sheetList(e, sh) {
-  const okEx = ex => ex.v.some(v => variantPossible(eqp(), v) && (e.mode !== 'travel' || (['bw', 'feet', 'hands'].includes(v) && ['u', 'm', 't'].includes(ex.av))));
+  const okEx = ex => ex.v.some(v => variantPossible(eqp(), v) && (e.mode !== 'travel' || (BW_VARIANTS.includes(v) && ['u', 'm', 't'].includes(ex.av))));
   let list = EXERCISES.filter(okEx);
   if (sh.q) { const q = sh.q.toLowerCase(); return [['Suche', list.filter(x => x.n.toLowerCase().includes(q) || Object.keys(x.m).some(z => ZONES[z].toLowerCase().includes(q)))]]; }
   if (sh.grp === 'recent') return [['Zuletzt verwendet', recentList(sh.who).map(id => EX[id]).filter(x => x && okEx(x))]];
@@ -412,7 +416,7 @@ function renderSheet() {
 function closeSheet() { ui.sheet = null; $('.sheet-bg')?.remove(); }
 
 function chooseVariant(e, ex, who, avoid) {
-  const ok = v => ex.v.includes(v) && variantPossible(eqp(), v) && (e.mode !== 'travel' || ['bw', 'feet', 'hands'].includes(v));
+  const ok = v => ex.v.includes(v) && variantPossible(eqp(), v) && (e.mode !== 'travel' || BW_VARIANTS.includes(v));
   if (e.format === 'kb' && who === 'e' && ok('kb')) return 'kb';
   const lv = lastVariant(S, who, ex.id);
   if (lv && ok(lv) && lv !== avoid) return lv;

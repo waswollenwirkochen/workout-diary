@@ -1,5 +1,5 @@
 // Auswertung der Historie + Trainingsempfehlung
-import { EX, EXERCISES, PATTERNS, MAIN_PATTERNS, FORMATS, ZONES, GROUPS, PATTERN_GROUP } from './data.js';
+import { EX, EXERCISES, PATTERNS, MAIN_PATTERNS, FORMATS, ZONES, GROUPS, PATTERN_GROUP, BW_VARIANTS } from './data.js';
 import { variantPossible, isLoaded, weightOptions, nearestOption, stepOption, units, blockFeasible } from './equip.js';
 
 const H = 3600e3, DAY = 24 * H;
@@ -122,7 +122,7 @@ const needsPartner = e => /zu zweit/.test(e.n);
 
 function variantOk(eq, ex, v, mode, format) {
   if (!ex.v.includes(v) || !variantPossible(eq, v)) return false;
-  if (mode === 'travel') return ['bw', 'feet', 'hands'].includes(v) && ['u', 'm', 't'].includes(ex.av);
+  if (mode === 'travel') return BW_VARIANTS.includes(v) && ['u', 'm', 't'].includes(ex.av);
   if (format === 'kb') return v === 'kb';
   return true;
 }
@@ -130,7 +130,7 @@ function capacity(eq) {
   return { kh: units(eq, 'kh').length, sz: units(eq, 'sz').length, kb: units(eq, 'kb').length, bar: units(eq, 'bar').length };
 }
 function needs(v) {
-  return { kh1: { kh: 1 }, kh2: { kh: 2 }, sz: { sz: 1 }, bank: { sz: 1 }, kb: { kb: 1 }, bar: { bar: 1 } }[v] || {};
+  return { kh1: { kh: 1 }, kh2: { kh: 2 }, sz: { sz: 1 }, bank: { sz: 1 }, kb: { kb: 1 }, bar: { bar: 1 }, bandassist: { bar: 1 }, feetassist: { bar: 1 }, kbx: { bar: 1, kb: 1 } }[v] || {};
 }
 function fits(used, cap, v, shareKb) {
   for (const [k, n] of Object.entries(needs(v))) { if (k === 'kb' && shareKb) continue; if ((used[k] || 0) + n > (cap[k] || 0)) return false; }

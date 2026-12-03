@@ -53,12 +53,15 @@ export function variantPossible(eq, v) {
     case 'band': return units(eq, 'band').length > 0;
     case 'bar': return units(eq, 'bar').length > 0;
     case 'seil': return units(eq, 'seil').length > 0;
-    case 'feet': case 'hands': return true;
+    case 'feet': case 'hands': case 'knee': case 'bent': case 'tuck': case 'box': case 'single': return true;
+    case 'bandassist': return units(eq, 'bar').length > 0 && units(eq, 'band').length > 0;
+    case 'feetassist': return units(eq, 'bar').length > 0;
+    case 'kbx': return units(eq, 'bar').length > 0 && units(eq, 'kb').length > 0;
     case 'disc': return eq.plates.some(p => p.count > 0 && p.w > 0);
   }
   return false;
 }
-export const isLoaded = v => ['kb', 'kh1', 'kh2', 'sz', 'bank', 'disc'].includes(v);
+export const isLoaded = v => ['kb', 'kh1', 'kh2', 'sz', 'bank', 'disc', 'kbx'].includes(v);
 
 // ── Scheiben-Löser ───────────────────────────────────────────
 function kinds(eq) {
@@ -110,7 +113,7 @@ function solve(ks, demands) {
 // Anforderungen einer Variante mit Gewicht w auf konkreten Geräten
 function demandsFor(v, w, unitsArr) {
   const d = [];
-  if (v === 'kb' || v === 'disc') {
+  if (v === 'kb' || v === 'kbx' || v === 'disc') {
     const u = unitsArr[0]; const load = w - (u.base || 0);
     if (load < -0.001 || load > (u.maxLoad ?? 99) + 0.001) return null;
     d.push({ accepts: u.accepts || [], amt: q(load) });
@@ -129,7 +132,7 @@ function unitChoices(eq, v) {
   if (v === 'kh1') return kh.map(u => [u]);
   if (v === 'kh2') { const r = []; for (let i = 0; i < kh.length; i++) for (let j = i + 1; j < kh.length; j++) r.push([kh[i], kh[j]]); return r; }
   if (v === 'sz' || v === 'bank') return units(eq, 'sz').map(u => [u]);
-  if (v === 'kb') return units(eq, 'kb').map(u => [u]);
+  if (v === 'kb' || v === 'kbx') return units(eq, 'kb').map(u => [u]);
   if (v === 'disc') return [[{ uid: 'disc', n: 'Auf dem Rücken', base: 0, maxLoad: 30, accepts: [...new Set(eq.plates.map(p => p.type))] }]];
   return [];
 }
@@ -145,7 +148,7 @@ export function weightOptions(eq, v) {
   const total = eq.plates.reduce((s, p) => s + p.w * p.count, 0);
   const set = new Set();
   for (const ch of unitChoices(eq, v)) {
-    if (v === 'kb' || v === 'disc') {
+    if (v === 'kb' || v === 'kbx' || v === 'disc') {
       const u = ch[0];
       for (let l = 0; l <= Math.min(total, u.maxLoad ?? total) + 1e-9; l += 0.25) {
         const d = demandsFor(v, u.base + l, ch); if (d && solve(ks, d)) set.add(Math.round((u.base + l) * 100) / 100);
@@ -180,7 +183,7 @@ export function plateText(eq, v, w) {
     const d = demandsFor(v, w, ch); if (!d) continue;
     const s = solve(ks, d); if (!s) continue;
     const describe = c => c.map((n, i) => n ? Array(n).fill(fmtN(ks[i].real) + (ks.filter(k => k.real === ks[i].real).length > 1 ? ' ' + ks[i].type : '')) : []).flat().join(' + ') || 'ohne Scheiben';
-    if (v === 'kb' || v === 'disc') return `${ch[0].n}: ${describe(s[0])}`;
+    if (v === 'kb' || v === 'kbx' || v === 'disc') return `${ch[0].n}: ${describe(s[0])}`;
     const tot = v === 'kh2' ? `je Hantel gesamt ${fmtKg(w + ch[0].base)}` : `gesamt ${fmtKg(w + ch[0].base)}`;
     return `pro Seite ${describe(s[0])} · ${tot}`;
   }
